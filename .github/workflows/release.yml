@@ -17,7 +17,8 @@ permissions:
 
 jobs:
   release-snapshot:
-    if: startsWith(github.ref, 'refs/heads/feature/')
+    # Repo check stops forks and copies of this repo from publishing.
+    if: github.repository == 'DreamworldSolutions/redis-cache' && startsWith(github.ref, 'refs/heads/feature/')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +26,7 @@ jobs:
           fetch-depth: 0 # semantic-release needs full history and tags
       - uses: actions/setup-node@v4
         with:
-          node-version: 14.18.2 # circleci/node:14 is frozen at this version
+          node-version: 26
           cache: yarn
       - run: yarn install --frozen-lockfile --non-ineractive
       - name: Deploy
@@ -39,7 +40,8 @@ jobs:
           npx semantic-release
 
   release:
-    if: github.ref == 'refs/heads/master'
+    # Repo check stops forks and copies of this repo from publishing.
+    if: github.repository == 'DreamworldSolutions/redis-cache' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -47,7 +49,7 @@ jobs:
           fetch-depth: 0 # semantic-release needs full history and tags
       - uses: actions/setup-node@v4
         with:
-          node-version: 14.18.2 # circleci/node:14 is frozen at this version
+          node-version: 26
           cache: yarn
       - run: yarn install --frozen-lockfile --non-ineractive
       - run: echo "Running release job"
